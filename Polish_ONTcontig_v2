@@ -1,0 +1,297 @@
+#!/usr/bin/perl -w
+use strict;
+use warnings;
+use threads;
+use Cwd;
+use Getopt::Long;
+use FindBin;
+use File::HomeDir;
+use Sys::Hostname;
+use lib "$FindBin::Bin/scripts";
+use Personal_settings;
+my $home = File::HomeDir->my_home;
+my $host = hostname();
+
+#-------------------------------------------------------------------------------
+my $version = "\n";
+$version .= "Polish_ONTcontig_v2 version 2.01\n";
+$version .= "last update: [2026\/3\/26]\n";
+$version .= "copyright: Ryoichi Yano\n";
+$version .= "host = [$host]\n";
+
+print $version,"\n";
+
+#-------------------------------------------------------------------------------
+
+#---------------------------------------------------------//
+my $help_command =<<"EOS";
+Basic usage: 
+  /path/to/Polish_ONTcontig_v2.pl -f [contig fasta] -r [ONT read fastq] -o [Result_directory] -t [CPU thread] --sweep
+
+--fasta or -f        : sequence to be polished (fasta, required)
+--read or -r         : long read data used for polishing (fasta or fastq, required)
+--iter or -i         : num of iteration for ONT_aln2depthstat
+--thread or -t       : CPU thread number (default 16)
+--sweep or -s        : sweep intermediate files (e.g. sam and bam)
+--output_dir or -o   : output directory
+--help or -h         : display usage
+EOS
+
+my $spsif = "";
+my $wpath = getcwd();
+my $user = getpwuid($>);
+my @ugroups = map { getgrgid($_) } split ' ', $);
+my($sec, $min, $hour, $day, $month, $year) = localtime;
+$month = $month +1;
+$year = $year + 1900;
+my $dtstr = sprintf("%04s%02s%02s-%02s%02s%02s", $year, $month, $day, $hour, $min, $sec);
+my $script_path = $FindBin::Bin;
+my $HOME = File::HomeDir->my_home;
+
+#---------------------------------------------------------//
+#gettin parameters from command line
+my $dir;
+my $fasta;
+my $qread;
+my $iter;
+my $sweep;
+my $cpu;
+my $help;
+
+GetOptions('--fasta=s' => \$fasta, '--read=s' => \$qread, '--output_dir=s' => \$dir, '--iter=i' => \$iter, '--thread=i' => \$cpu, '--sweep' => \$sweep, '--help' => \$help);
+
+if($help){
+	print "\n$help_command\n";
+	goto END;
+}
+
+my $err = 0;
+unless($fasta){
+	print "! missing db fasta input\n";
+	$err++;
+}
+elsif($fasta && ! -e $fasta){
+	print "! missing db fasta  input\n";
+	$err++;
+}
+
+unless($qread){
+	print "! missing query fasta input\n";
+	$err++;
+}
+elsif($qread && ! -e $qread){
+	print "! missing read fastq [$qread]\n";
+	$err++;
+}
+if(! $iter){
+	print "! missing --i\n";
+	$err++;
+}
+
+if($err > 0){
+	print "\n$help_command";
+	goto END;
+}
+
+#---------------------------------------------------------//
+my $hbin = {};
+$hbin->{Medaka_Lnx}[0] = "Medaka_Lnx.pl";
+$hbin->{ONT_aln2depthstat}[0] = "ONT_aln2depthstat.pl";
+$hbin->{ONT_aln2depthstat_bampurge}[0] = "ONT_aln2depthstat_bampurge.pl";
+$hbin->{ONT_aln2depthstat_sub2}[0] = "ONT_aln2depthstat_sub2.pl";
+$hbin->{ONT_aln2depthstat_sub3}[0] = "ONT_aln2depthstat_sub3.pl";
+$hbin->{Polish_ONTcontig_sub3}[0] = "Polish_ONTcontig_sub3.pl";
+$hbin->{Medaka_Lnx}[0] = "Medaka_Lnx.pl";
+$hbin->{Medaka_split_batch}[0] = "Medaka_split_batch.pl";
+$hbin->{fasta_fixTelomere}[0] = "fasta_fixTelomere.pl";
+
+my $hbinpath = Personal_settings::Search_app2($hbin, $script_path, $HOME, 0, $user);
+if($hbinpath->{err}){
+	print "! abort script due to missing program(s) or version inconsistency...\n";
+	goto END;
+}
+else{
+	$hbinpath = Personal_settings::Search_local_app($hbinpath, "", "minimap2", $wpath, $host, $HOME, $user);
+	$hbinpath = Personal_settings::Search_local_app($hbinpath, "", "samtools", $wpath, $host, $HOME, $user);
+	$hbinpath = Personal_settings::Search_local_app($hbinpath, "", "bcftools", $wpath, $host, $HOME, $user);
+	$hbinpath = Personal_settings::Search_local_app($hbinpath, "", "bgzip", $wpath, $host, $HOME, $user);
+	$hbinpath = Personal_settings::Search_local_app($hbinpath, "", "medaka", $wpath, $host, $HOME, $user);
+	
+	if($hbinpath->{err}){
+		print "! abort script due to missing program(s) or version inconsistency...\n";
+		goto END;
+	}
+	print "! All programs found (looks good)\n";
+}
+
+#---------------------------------------------------------//
+my $pref = $fasta;
+my @DP = split(/\//, $pref);
+my $numDP = @DP;
+$pref = $DP[$numDP - 1];
+$pref =~ s/\.fasta//;
+$pref =~ s/\.fa//;
+
+my $rpref = $qread;
+my @DQ = split(/\//, $rpref);
+my $numDQ = @DQ;
+$rpref = $DQ[$numDQ - 1];
+$rpref =~ s/\.fastq//;
+$rpref =~ s/\.fasta//;
+$rpref =~ s/\.fa//;
+$rpref =~ s/\.fq//;
+$rpref =~ s/\.gz//;
+
+unless($cpu){
+	$cpu = 16;
+}
+
+unless($dir){
+	$dir = "Polish_ONTcontig_v2_".$pref."_".$rpref;
+}
+$dir =~ s/\./_/g;
+
+my $log = "\n";
+$log .= "fasta to be polished                   : [$fasta]\n";
+$log .= "read data for polishing                : [$qread]\n";
+$log .= "num of iteration for ONT_aln2depthstat : [$iter]\n";
+$log .= "cpu thread                             : [$cpu]\n";
+$log .= "output directory                       : [$dir]\n";
+
+print "$log\n";
+
+unless(-e $dir){
+	system("mkdir $dir");
+}
+chdir $dir;
+
+$fasta = MakeLink($fasta, $wpath);
+$qread = MakeLink($qread, $wpath);
+my $crfa = $fasta;
+my $final_rfa = "q10medakacr".$iter."_".$pref.".fasta";
+
+if(! -e $final_rfa){
+	print "! start polishing contig with ONT reads...\n";
+	print "! [step.1] try to correct low-DP regions... (potentially complex repeat regions)\n";
+	for(my $i = 0; $i < $iter; $i++){
+		my $rdir1 = "aln2depthstat_k21_".$pref."_".$rpref."_th-1_i".$i;
+		my $rfa1 = "./$rdir1/corrected_".$crfa;
+		my $sfa1 = "cr".$i."_".$fasta;
+		my $logf1 = "log_aln2dp.txt";
+		my $ifa1 = $fasta;
+		if($i > 0){
+			my $j = $i - 1;
+			$ifa1 = "cr".$j."_".$fasta;
+		}
+		
+		if(! -e $rfa1){
+			my $cmd1 = "$hbinpath->{ONT_aln2depthstat} $ifa1 $qread 3 1 1 0 n n y y $rdir1 $cpu y n n";
+			print "! iter=[$i] | cmd=[$cmd1]\n";
+			print " - log_progress = [$logf1]\n";
+			if(system("$cmd1 > $logf1 2>&1") != 0){
+				print "! failed.\n";
+				goto END;
+			}
+		}
+		else{
+			print "! iter=[$i] | [$rfa1] already presents, skip...\n";
+		}
+		if(! -e $rfa1){
+			print "! missing [$rfa1], abort script...\n";
+			goto END;
+		}
+		if(! -e $sfa1){
+			system("ln -s $rfa1 $sfa1");
+		}
+		$crfa = $sfa1;
+	}
+	
+	print "! [step.2] try to correct SNP and short indels with unique alignments...\n";
+	$iter -= 1;
+	my $rdir2 = "Medaka_cr".$iter."_".$pref."__mq-1_s1s2-1_qual-10";
+	my $rfa2 = "./$rdir2/0/0_cr".$iter."_".$pref."_polished.fasta";
+	if(! -e $rfa2){
+		my $logf2 = "log_medaka_2nd.txt";
+		my $cmd2 = "$hbinpath->{Medaka_Lnx} $crfa $qread 0 1 1 10 y 1 $cpu y n n";
+		print "! cmd=[$cmd2]\n";
+		print " - log_progress = [$logf2]\n";
+		if(system("$cmd2 > $logf2 2>&1") != 0){
+			print "! failed.\n";
+			goto END;
+		}
+	}
+	else{
+		print "! [$rfa2] already presents, skip...\n";
+	}
+	if(-e $rfa2){
+		print "! copying final fasta...\n";
+		system("cp $rfa2 $final_rfa");
+	}
+	
+	if($sweep){
+		print "! sweeping intermediate files...\n";
+		system("rm -R ./aln2depthstat_*/align.sam.native > /dev/null 2>&1");
+		system("rm -R ./aln2depthstat_*/split_sam > /dev/null 2>&1");
+		system("rm -R ./$rdir2/0/0.bam > /dev/null 2>&1");
+		system("rm ./$rdir2/0/0.batch_tmp/* > /dev/null 2>&1");
+	}
+}
+else{
+	print "! [$final_rfa] already presents, skip...\n";
+}
+
+END:{
+	print "\n! End of script.\n\n";
+}
+
+
+################################################################################
+#-------------------------------------------------------------------------------
+sub MakeLink{
+my ($file, $wpath) = @_;
+
+my $fname = "null";
+if($file ne 'null'){
+	my @D = split(/\//, $file);
+	my $nD = @D;
+	$fname = $D[$nD - 1];
+	
+	if(! -e $fname){
+		if(-e $file){
+			system("ln -s $file $fname");
+		}
+		elsif(-e "$wpath/../$file"){
+			system("ln -s $wpath/../$file $fname");
+		}
+		elsif(-e "../$file"){
+			system("ln -s ../$file $fname");
+		}
+		else{
+			print "! error: cannot find [$file]...\n";
+			die;
+			$fname = "null";
+		}
+	}
+}
+
+return $fname;
+}
+
+
+#-------------------------------------------------------------------------------
+sub SAVE{
+my $rfile = shift;
+my $lines = shift;
+
+if($lines){
+	open(my $rfh, ">", $rfile) or die;
+	print $rfh $lines;
+	close $rfh;
+#	print "! output [$rfile]\n";
+}
+
+}
+
+
+
+
