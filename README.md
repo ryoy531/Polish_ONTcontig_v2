@@ -37,7 +37,9 @@ Note: All dependencies must be installed and available in your PATH.
 
 ## Installation
 To download script, type the following command:
-```git clone https://github.com/ryoy531/Polish_ONTcontig_v2```
+```
+$ git clone https://github.com/ryoy531/Polish_ONTcontig_v2
+```
 
 
 
