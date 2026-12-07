@@ -26,7 +26,7 @@ print $version,"\n";
 #---------------------------------------------------------//
 my $help_command =<<"EOS";
 Basic usage: 
-  /path/to/Polish_ONTcontig_v2.pl -f [contig fasta] -r [ONT read fastq] -o [Result_directory] -t [CPU thread] --sweep
+  /path/to/Polish_ONTcontig_v2.pl -f [contig fasta] -r [ONT read fastq] -o [Result_directory] -t [CPU thread] --sweep -i 1
 
 --fasta or -f        : sequence to be polished (fasta, required)
 --read or -r         : long read data used for polishing (fasta or fastq, required)
