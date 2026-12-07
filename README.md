@@ -155,7 +155,7 @@ Breakpoint can be checked in 'relative_depth_stat_***.tsv'.
 <br>
 
 ## Citations
-To be announced.
+To be announced. A manuscript describing this pipeline is currently under review.
 
 
 
