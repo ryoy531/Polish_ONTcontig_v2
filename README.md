@@ -69,19 +69,19 @@ $ ./Polish_ONTcontig_v2 -f ./test_data/contig.fasta -r ./test_data/ont_reads.fas
 
 ...
 ! checking PATH of required programs...
- [Medaka_Lnx.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/Medaka_Lnx.pl] <OK>
- [Medaka_split_batch.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/Medaka_split_batch.pl] <OK>
- [ONT_aln2depthstat.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat.pl] <OK>
- [ONT_aln2depthstat_bampurge.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat_bampurge.pl] <OK>
- [ONT_aln2depthstat_sub2.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat_sub2.pl] <OK>
- [ONT_aln2depthstat_sub3.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat_sub3.pl] <OK>
- [Polish_ONTcontig_sub3.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/Polish_ONTcontig_sub3.pl] <OK>
- [fasta_fixTelomere.pl] = [/usr/local/pipeline/pub-Polish_ONTcontig_v2/scripts/fasta_fixTelomere.pl] <OK>
- [minimap2] = [/home/ryoichi/miniconda3/bin/minimap2] <OK> (2.26-r1175)
- [samtools] = [/usr/local/ngstools/samtools] <OK> (samtools 1.12)
- [bcftools] = [/usr/local/ngstools/bcftools] <OK> (bcftools 1.12)
+ [Medaka_Lnx.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/Medaka_Lnx.pl] <OK>
+ [Medaka_split_batch.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/Medaka_split_batch.pl] <OK>
+ [ONT_aln2depthstat.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat.pl] <OK>
+ [ONT_aln2depthstat_bampurge.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat_bampurge.pl] <OK>
+ [ONT_aln2depthstat_sub2.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat_sub2.pl] <OK>
+ [ONT_aln2depthstat_sub3.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/ONT_aln2depthstat_sub3.pl] <OK>
+ [Polish_ONTcontig_sub3.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/Polish_ONTcontig_sub3.pl] <OK>
+ [fasta_fixTelomere.pl] = [/path/to/pub-Polish_ONTcontig_v2/scripts/fasta_fixTelomere.pl] <OK>
+ [minimap2] = [/path/to/miniconda3/bin/minimap2] <OK> (2.26-r1175)
+ [samtools] = [/path/to/samtools] <OK> (samtools 1.12)
+ [bcftools] = [/path/to/bcftools] <OK> (bcftools 1.12)
  [bgzip] = [/usr/local/ngstools/bgzip] <OK> (bgzip (htslib) 1.12)
- [medaka] = [/home/ryoichi/miniconda3/bin/medaka] <OK> (medaka 2.0.0)
+ [medaka] = [/path/to/miniconda3/bin/medaka] <OK> (medaka 2.0.0)
 ! All programs found (looks good)
 
 ! start polishing contig with ONT reads...
