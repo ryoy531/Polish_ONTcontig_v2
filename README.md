@@ -10,7 +10,7 @@ Polish_ONTcontig_v2 is a polishing and assembly quality assessment pipeline for 
 - Evaluation of assembly consistency independent of local sequencing depth
 
 ## Citations
-Yano et al. (2025) Nature Genetics 57(4): 973-985.
+[Yano et al. (2025) Nature Genetics 57(4): 973-985.](https://www.nature.com/articles/s41588-025-02113-5)
 
 ## Prerequisites
 This pipeline has been tested under the following environment:
