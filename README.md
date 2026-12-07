@@ -155,8 +155,7 @@ Breakpoint can be checked in 'relative_depth_stat_***.tsv'.
 <br>
 
 ## Citations
-[Yano et al. (2025) <i>Nature Genetics</i> 57(4): 973-985.](https://www.nature.com/articles/s41588-025-02113-5)
-
+To be announced.
 
 
 
