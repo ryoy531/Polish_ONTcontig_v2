@@ -9,6 +9,9 @@ Polish_ONTcontig_v2 is a polishing and assembly quality assessment pipeline for 
 - Detection of alignment breakpoints using the included ONT_aln2depthstat script
 - Evaluation of assembly consistency independent of local sequencing depth
 
+## Citations
+Yano et al. (2025) Nature Genetics 57(4): 973-985.
+
 ## Prerequisites
 This pipeline has been tested under the following environment:
 
