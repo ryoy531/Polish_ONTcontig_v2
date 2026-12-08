@@ -17,14 +17,14 @@ This pipeline has been tested under the following environment:
 - Perl 5.38.2
 
 Required Perl modules:
+- strict
+- warnings
 - Cwd
-- File::HomeDir
+- threads
 - FindBin
 - Getopt::Long
-- strict
 - Sys::Hostname
-- threads
-- warnings
+- File::HomeDir
 
 ### Dependencies 
 - minimap2 (>=2.26)
