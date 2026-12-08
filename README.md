@@ -41,7 +41,7 @@ Note: All dependencies must be installed and available in your PATH.
 - Recommended memory: 512 GB RAM or more
 
 ## Installation
-To download script, type the following command:
+To download pipeline, type the following command:
 ```
 $ git clone https://github.com/ryoy531/Polish_ONTcontig_v2
 ```
